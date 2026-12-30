@@ -1,0 +1,26 @@
+name: macOS Gateway exec proof 235873
+on:
+  workflow_dispatch:
+  push:
+    branches: [proof/macos-gateway-exec-235873]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Enable pnpm
+        run: corepack enable && corepack prepare pnpm@12.15.0 --activate && pnpm --version
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build
+      - name: Gateway exec proof
+        run: bash proof-235873/run-proof.sh
